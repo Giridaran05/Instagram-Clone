@@ -14,25 +14,46 @@ const {
 const upload = require("../middleware/upload");
 const authMiddleware = require("../middleware/auth");
 
-/* 🔥 CREATE POST */
-router.post("/", authMiddleware, upload.single("image"), createPost);
+/*
+|--------------------------------------------------------------------------
+| 🔥 CREATE POST (Protected + Image Upload)
+|--------------------------------------------------------------------------
+*/
+router.post(
+  "/",
+  authMiddleware,
+  upload.single("image"), // MUST match frontend formData.append("image", image)
+  createPost
+);
 
-/* 🔥 GET ALL POSTS */
-router.get("/", getAllPosts);
+/*
+|--------------------------------------------------------------------------
+| 🔥 GET ROUTES (Order matters — specific first)
+|--------------------------------------------------------------------------
+*/
 
-/* 🔥 GET POSTS BY USER */
-router.get("/user/:id", getUserPosts);
-
-/* 🔥 CUSTOM FEED */
+// Custom feed
 router.get("/feed/:userId", getFeed);
 
-/* ❤️ LIKE */
+// Posts by user
+router.get("/user/:id", getUserPosts);
+
+// Hashtag search
+router.get("/hashtag/:tag", searchByHashtag);
+
+// All posts (keep LAST)
+router.get("/", getAllPosts);
+
+/*
+|--------------------------------------------------------------------------
+| 🔥 INTERACTION ROUTES (Protected)
+|--------------------------------------------------------------------------
+*/
+
+// Like post
 router.put("/:id/like", authMiddleware, likePost);
 
-/* 💬 COMMENT */
+// Comment on post
 router.put("/:id/comment", authMiddleware, commentPost);
-
-/* 🔎 HASHTAG */
-router.get("/hashtag/:tag", searchByHashtag);
 
 module.exports = router;

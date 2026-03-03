@@ -12,21 +12,35 @@ const app = express();
 
 /*
 |--------------------------------------------------------------------------
-| 🔥 MIDDLEWARE
+| 🔥 CORS CONFIG (FINAL FIX)
 |--------------------------------------------------------------------------
 */
 
-// CORS Fix (important for Vite frontend)
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://hilarious-paletas-066172.netlify.app",
+];
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: function (origin, callback) {
+      // Allow server-to-server or Postman
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
 
 app.use(express.json());
 
-// Static folder for uploads
+// Static uploads
 app.use("/uploads", express.static("uploads"));
 
 /*
@@ -34,6 +48,7 @@ app.use("/uploads", express.static("uploads"));
 | 🔥 ROUTES
 |--------------------------------------------------------------------------
 */
+
 app.use("/api/users", userRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/notifications", notificationRoutes);
@@ -44,6 +59,7 @@ app.use("/api/stories", storyRoutes);
 | 🔥 HEALTH CHECK
 |--------------------------------------------------------------------------
 */
+
 app.get("/", (req, res) => {
   res.send("API Running...");
 });
@@ -53,11 +69,12 @@ app.get("/", (req, res) => {
 | 🔥 GLOBAL ERROR HANDLER
 |--------------------------------------------------------------------------
 */
+
 app.use((err, req, res, next) => {
   console.error("Global Error:", err.stack);
   res.status(500).json({
     success: false,
-    message: "Something went wrong",
+    message: err.message || "Something went wrong",
   });
 });
 
@@ -66,6 +83,7 @@ app.use((err, req, res, next) => {
 | 🔥 DATABASE CONNECTION
 |--------------------------------------------------------------------------
 */
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
