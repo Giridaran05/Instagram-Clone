@@ -12,40 +12,24 @@ const app = express();
 
 /*
 |--------------------------------------------------------------------------
-| 🔥 CORS CONFIG (FINAL FIX)
+| ✅ SIMPLE & STABLE CORS CONFIG
 |--------------------------------------------------------------------------
 */
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "https://hilarious-paletas-066172.netlify.app",
-];
-
 app.use(
   cors({
-    origin: function (origin, callback) {
-      // Allow server-to-server or Postman
-      if (!origin) return callback(null, true);
-
-      if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    credentials: true,
+    origin: "http://localhost:5173", // frontend URL
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: false, // IMPORTANT: false if not using cookies
   })
 );
 
 app.use(express.json());
-
-// Static uploads
 app.use("/uploads", express.static("uploads"));
 
 /*
 |--------------------------------------------------------------------------
-| 🔥 ROUTES
+| ROUTES
 |--------------------------------------------------------------------------
 */
 
@@ -54,33 +38,13 @@ app.use("/api/posts", postRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/stories", storyRoutes);
 
-/*
-|--------------------------------------------------------------------------
-| 🔥 HEALTH CHECK
-|--------------------------------------------------------------------------
-*/
-
 app.get("/", (req, res) => {
   res.send("API Running...");
 });
 
 /*
 |--------------------------------------------------------------------------
-| 🔥 GLOBAL ERROR HANDLER
-|--------------------------------------------------------------------------
-*/
-
-app.use((err, req, res, next) => {
-  console.error("Global Error:", err.stack);
-  res.status(500).json({
-    success: false,
-    message: err.message || "Something went wrong",
-  });
-});
-
-/*
-|--------------------------------------------------------------------------
-| 🔥 DATABASE CONNECTION
+| DATABASE + SERVER START
 |--------------------------------------------------------------------------
 */
 
@@ -89,7 +53,7 @@ mongoose
   .then(() => {
     console.log("✅ MongoDB Connected");
 
-    const PORT = process.env.PORT || 5000;
+    const PORT = 5000; // force 5000 for local dev
     app.listen(PORT, () =>
       console.log(`🚀 Server running on port ${PORT}`)
     );
